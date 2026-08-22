@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#4f6df5">
-
-  <title>할 일 목록</title>
+  <meta name="theme-color" content="#f5f5f7">
+  <title>할 일</title>
 
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,232 +14,463 @@
   <meta name="apple-mobile-web-app-title" content="할 일">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f7;
+      --card: rgba(255,255,255,.92);
+      --text: #1d1d1f;
+      --sub: #6e6e73;
+      --line: #e5e5ea;
+      --blue: #007aff;
+      --red: #ff3b30;
+      --orange: #ff9500;
+      --green: #34c759;
+      --gray: #8e8e93;
+      --shadow: 0 8px 30px rgba(0,0,0,.07);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                   "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-                   "Noto Sans KR", "Segoe UI", sans-serif;
-      background: #f5f7fa;
-      color: #222;
       min-height: 100vh;
       min-height: 100dvh;
       padding:
-        calc(24px + env(safe-area-inset-top))
-        calc(16px + env(safe-area-inset-right))
-        calc(24px + env(safe-area-inset-bottom))
-        calc(16px + env(safe-area-inset-left));
+        calc(14px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(22px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
     }
 
-    .container {
-      width: 100%;
-      max-width: 520px;
+    button, input, select {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: min(100%, 620px);
       margin: 0 auto;
     }
 
-    .todo-app {
-      background: #fff;
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.08);
-    }
-
-    h1 { font-size: 27px; margin-bottom: 6px; }
-    .subtitle { color: #737780; font-size: 14px; margin-bottom: 24px; }
-
-    .input-area {
+    .topbar {
       display: flex;
-      gap: 9px;
-      margin-bottom: 22px;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px 4px 14px;
     }
 
-    #todoInput {
-      flex: 1;
-      min-width: 0;
-      padding: 14px 15px;
-      border: 1px solid #d9dce3;
-      border-radius: 12px;
-      font-size: 16px;
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.05;
+      letter-spacing: -.6px;
+    }
+
+    .date-label {
+      margin-top: 6px;
+      color: var(--sub);
+      font-size: 14px;
+    }
+
+    .count-pill {
+      background: #e9f2ff;
+      color: var(--blue);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .composer {
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .task-input {
+      width: 100%;
+      height: 50px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 14px;
       background: #fff;
+      color: var(--text);
+      font-size: 17px;
       outline: none;
     }
 
-    #todoInput:focus {
-      border-color: #4f6df5;
-      box-shadow: 0 0 0 3px rgba(79,109,245,.12);
+    .task-input:focus {
+      border-color: #9bcaff;
+      box-shadow: 0 0 0 3px rgba(0,122,255,.10);
     }
 
-    #addButton {
-      border: 0;
-      background: #4f6df5;
-      color: #fff;
-      padding: 0 18px;
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      color: var(--sub);
+      font-size: 12px;
+      padding-left: 2px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      font-size: 15px;
+      padding: 0 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .add-btn {
+      width: 100%;
+      margin-top: 12px;
+      height: 48px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 13px;
+      background: #e9e9ec;
+      color: #515154;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      min-height: 48px;
     }
 
-    .summary {
+    .filter-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .section {
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .section-head {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      min-height: 32px;
-      margin-bottom: 8px;
-      font-size: 14px;
-      color: #666b75;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--line);
     }
 
-    #todoList { list-style: none; }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 3px;
-      border-bottom: 1px solid #eceef2;
-    }
-
-    .todo-item:last-child { border-bottom: 0; }
-
-    .todo-checkbox {
-      width: 22px;
-      height: 22px;
-      flex: 0 0 auto;
-      accent-color: #4f6df5;
-    }
-
-    .todo-text {
-      flex: 1;
+    .section-title {
       font-size: 16px;
-      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .section-count {
+      color: var(--sub);
+      font-size: 13px;
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+    }
+    .task-item:last-child { border-bottom: 0; }
+
+    .check {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .task-main {
+      min-width: 0;
+    }
+
+    .task-text {
+      font-size: 16px;
+      line-height: 1.35;
       word-break: break-word;
     }
 
-    .completed .todo-text {
-      color: #a0a4ad;
+    .task-item.completed .task-text {
+      color: var(--gray);
       text-decoration: line-through;
     }
 
-    .delete-button {
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f0f0f2;
+      color: #5d5d62;
+    }
+
+    .tag.high { background: #fff0ef; color: #c62921; }
+    .tag.medium { background: #fff6e5; color: #a85d00; }
+    .tag.low { background: #edf9f0; color: #1f7a37; }
+    .tag.overdue { background: #ffe9e7; color: #b4231a; }
+    .tag.today { background: #e9f2ff; color: #0066cc; }
+
+    .delete-btn {
       border: 0;
-      background: #fff0f1;
-      color: #cc3f4a;
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 10px;
+      background: transparent;
+      color: var(--red);
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .empty-message {
+    .empty {
+      padding: 28px 16px;
       text-align: center;
-      color: #9da2ac;
-      padding: 38px 0 22px;
-      font-size: 15px;
+      color: var(--sub);
+      font-size: 14px;
     }
 
-    .offline-note {
+    .completed-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer-note {
       text-align: center;
-      color: #8b9099;
+      color: #9a9a9f;
       font-size: 12px;
-      margin-top: 18px;
+      padding: 4px 8px 14px;
     }
 
-    @media (max-width: 480px) {
-      body {
-        padding:
-          calc(14px + env(safe-area-inset-top))
-          calc(12px + env(safe-area-inset-right))
-          calc(18px + env(safe-area-inset-bottom))
-          calc(12px + env(safe-area-inset-left));
+    @media (max-width: 520px) {
+      .meta-grid {
+        grid-template-columns: 1fr 1fr;
       }
-
-      .todo-app {
-        padding: 22px 17px;
-        border-radius: 18px;
+      .field.category {
+        grid-column: 1 / -1;
       }
-
-      h1 { font-size: 24px; }
-
-      #addButton { padding: 0 15px; }
+      .title-wrap h1 { font-size: 31px; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <section class="todo-app">
-      <h1>오늘의 할 일</h1>
-      <p class="subtitle">해야 할 일을 간단하게 관리해 보세요.</p>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1>할 일</h1>
+        <div id="todayLabel" class="date-label"></div>
+      </div>
+      <div id="remainingCount" class="count-pill">0개 남음</div>
+    </header>
 
-      <div class="input-area">
-        <input id="todoInput" type="text" maxlength="100"
-               placeholder="새로운 할 일을 입력하세요"
-               aria-label="새로운 할 일">
-        <button id="addButton" type="button">추가</button>
+    <section class="card composer">
+      <input id="todoInput" class="task-input" type="text" maxlength="120"
+             placeholder="새로운 할 일을 입력하세요" aria-label="새로운 할 일">
+
+      <div class="meta-grid">
+        <div class="field">
+          <label for="dueDate">마감일</label>
+          <input id="dueDate" type="date">
+        </div>
+
+        <div class="field">
+          <label for="priority">중요도</label>
+          <select id="priority">
+            <option value="medium">보통</option>
+            <option value="high">높음</option>
+            <option value="low">낮음</option>
+          </select>
+        </div>
+
+        <div class="field category">
+          <label for="category">분류</label>
+          <select id="category">
+            <option value="개인">개인</option>
+            <option value="학교">학교</option>
+            <option value="업무">업무</option>
+            <option value="가정">가정</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
       </div>
 
-      <div class="summary">
-        <span id="todoCount">할 일 0개</span>
-      </div>
-
-      <ul id="todoList"></ul>
-      <div id="emptyMessage" class="empty-message">아직 등록된 할 일이 없습니다.</div>
-      <p class="offline-note">이 기기에 자동 저장됩니다.</p>
+      <button id="addButton" class="add-btn" type="button">할 일 추가</button>
     </section>
+
+    <nav class="toolbar" aria-label="할 일 필터">
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="today">오늘</button>
+      <button class="filter-btn" data-filter="upcoming">예정</button>
+      <button class="filter-btn" data-filter="high">중요</button>
+      <button class="filter-btn" data-filter="school">학교</button>
+    </nav>
+
+    <section class="card section">
+      <div class="section-head">
+        <div class="section-title">진행 중</div>
+        <div id="activeCount" class="section-count">0개</div>
+      </div>
+      <ul id="activeList" class="task-list"></ul>
+      <div id="activeEmpty" class="empty">등록된 할 일이 없습니다.</div>
+    </section>
+
+    <section class="card section">
+      <div class="section-head">
+        <div class="section-title">완료한 일</div>
+        <div id="completedCount" class="section-count">0개</div>
+      </div>
+      <button id="completedToggle" class="completed-toggle" type="button">완료 목록 펼치기</button>
+      <ul id="completedList" class="task-list" hidden></ul>
+    </section>
+
+    <div class="footer-note">할 일은 이 기기에 저장됩니다.</div>
   </main>
 
   <script>
+    const STORAGE_KEY = "iphone-todo-pwa-v2";
+
     const todoInput = document.getElementById("todoInput");
+    const dueDate = document.getElementById("dueDate");
+    const priority = document.getElementById("priority");
+    const category = document.getElementById("category");
     const addButton = document.getElementById("addButton");
-    const todoList = document.getElementById("todoList");
-    const todoCount = document.getElementById("todoCount");
-    const emptyMessage = document.getElementById("emptyMessage");
 
-    const STORAGE_KEY = "iphone-todo-pwa-v1";
-    let todos = [];
+    const activeList = document.getElementById("activeList");
+    const completedList = document.getElementById("completedList");
+    const activeEmpty = document.getElementById("activeEmpty");
+    const activeCount = document.getElementById("activeCount");
+    const completedCount = document.getElementById("completedCount");
+    const remainingCount = document.getElementById("remainingCount");
+    const completedToggle = document.getElementById("completedToggle");
+    const todayLabel = document.getElementById("todayLabel");
 
-    try {
-      todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch {
-      todos = [];
+    let filter = "all";
+    let completedOpen = false;
+    let todos = loadTodos();
+
+    function loadTodos() {
+      try {
+        const v2 = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(v2)) return v2;
+
+        // 이전 버전 데이터가 있으면 자동 이전
+        const old = JSON.parse(localStorage.getItem("iphone-todo-pwa-v1"));
+        if (Array.isArray(old)) {
+          const migrated = old.map(t => ({
+            id: t.id,
+            text: t.text,
+            completed: !!t.completed,
+            dueDate: "",
+            priority: "medium",
+            category: "개인",
+            createdAt: Date.now()
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch {}
+      return [];
     }
 
     function saveTodos() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
     }
 
-    function renderTodos() {
-      todoList.innerHTML = "";
+    function localDateString(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
 
-      for (const todo of todos) {
-        const li = document.createElement("li");
-        li.className = "todo-item" + (todo.completed ? " completed" : "");
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const [y,m,d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return new Intl.DateTimeFormat("ko-KR", {
+        month: "short", day: "numeric", weekday: "short"
+      }).format(dt);
+    }
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "todo-checkbox";
-        checkbox.checked = todo.completed;
-        checkbox.setAttribute("aria-label", "완료 상태 변경");
-        checkbox.addEventListener("change", () => toggleTodo(todo.id));
-
-        const text = document.createElement("span");
-        text.className = "todo-text";
-        text.textContent = todo.text;
-
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "delete-button";
-        del.textContent = "삭제";
-        del.addEventListener("click", () => deleteTodo(todo.id));
-
-        li.append(checkbox, text, del);
-        todoList.appendChild(li);
-      }
-
-      const remaining = todos.filter(t => !t.completed).length;
-      todoCount.textContent = `할 일 ${remaining}개`;
-      emptyMessage.hidden = todos.length > 0;
+    function updateTodayLabel() {
+      todayLabel.textContent = new Intl.DateTimeFormat("ko-KR", {
+        month: "long", day: "numeric", weekday: "long"
+      }).format(new Date());
     }
 
     function addTodo() {
@@ -251,27 +481,140 @@
       }
 
       todos.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
         text,
-        completed: false
+        completed: false,
+        dueDate: dueDate.value || "",
+        priority: priority.value,
+        category: category.value,
+        createdAt: Date.now()
       });
 
       saveTodos();
-      renderTodos();
       todoInput.value = "";
+      dueDate.value = "";
+      priority.value = "medium";
+      render();
       todoInput.focus();
     }
 
     function toggleTodo(id) {
-      todos = todos.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+      todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
       saveTodos();
-      renderTodos();
+      render();
     }
 
     function deleteTodo(id) {
       todos = todos.filter(t => t.id !== id);
       saveTodos();
-      renderTodos();
+      render();
+    }
+
+    function matchesFilter(t) {
+      const today = localDateString();
+
+      if (filter === "today") return t.dueDate === today;
+      if (filter === "upcoming") return t.dueDate && t.dueDate > today;
+      if (filter === "high") return t.priority === "high";
+      if (filter === "school") return t.category === "학교";
+      return true;
+    }
+
+    function sortActive(items) {
+      const rank = { high: 0, medium: 1, low: 2 };
+      const far = "9999-12-31";
+      return [...items].sort((a,b) => {
+        const da = a.dueDate || far;
+        const db = b.dueDate || far;
+        if (da !== db) return da.localeCompare(db);
+        if (rank[a.priority] !== rank[b.priority]) return rank[a.priority] - rank[b.priority];
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function taskElement(todo) {
+      const li = document.createElement("li");
+      li.className = "task-item" + (todo.completed ? " completed" : "");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "check";
+      checkbox.checked = todo.completed;
+      checkbox.setAttribute("aria-label", "완료 상태 변경");
+      checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+      const main = document.createElement("div");
+      main.className = "task-main";
+
+      const text = document.createElement("div");
+      text.className = "task-text";
+      text.textContent = todo.text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      if (todo.dueDate) {
+        const dateTag = document.createElement("span");
+        const today = localDateString();
+        dateTag.className = "tag";
+        if (!todo.completed && todo.dueDate < today) {
+          dateTag.classList.add("overdue");
+          dateTag.textContent = "기한 지남 · " + formatDate(todo.dueDate);
+        } else if (todo.dueDate === today) {
+          dateTag.classList.add("today");
+          dateTag.textContent = "오늘 · " + formatDate(todo.dueDate);
+        } else {
+          dateTag.textContent = formatDate(todo.dueDate);
+        }
+        meta.appendChild(dateTag);
+      }
+
+      const pTag = document.createElement("span");
+      pTag.className = "tag " + todo.priority;
+      pTag.textContent =
+        todo.priority === "high" ? "중요도 높음" :
+        todo.priority === "low" ? "중요도 낮음" : "중요도 보통";
+      meta.appendChild(pTag);
+
+      const cTag = document.createElement("span");
+      cTag.className = "tag";
+      cTag.textContent = todo.category || "개인";
+      meta.appendChild(cTag);
+
+      main.append(text, meta);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "delete-btn";
+      del.textContent = "삭제";
+      del.addEventListener("click", () => deleteTodo(todo.id));
+
+      li.append(checkbox, main, del);
+      return li;
+    }
+
+    function render() {
+      activeList.innerHTML = "";
+      completedList.innerHTML = "";
+
+      const activeAll = todos.filter(t => !t.completed);
+      const completedAll = todos.filter(t => t.completed);
+
+      const active = sortActive(activeAll.filter(matchesFilter));
+      const completed = completedAll
+        .filter(matchesFilter)
+        .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      for (const t of active) activeList.appendChild(taskElement(t));
+      for (const t of completed) completedList.appendChild(taskElement(t));
+
+      activeEmpty.hidden = active.length > 0;
+      activeCount.textContent = `${active.length}개`;
+      completedCount.textContent = `${completed.length}개`;
+      remainingCount.textContent = `${activeAll.length}개 남음`;
+
+      completedList.hidden = !completedOpen;
+      completedToggle.textContent = completedOpen ? "완료 목록 접기" : "완료 목록 펼치기";
     }
 
     addButton.addEventListener("click", addTodo);
@@ -279,7 +622,22 @@
       if (e.key === "Enter") addTodo();
     });
 
-    renderTodos();
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    completedToggle.addEventListener("click", () => {
+      completedOpen = !completedOpen;
+      render();
+    });
+
+    updateTodayLabel();
+    render();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

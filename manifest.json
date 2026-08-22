@@ -1,12 +1,12 @@
 {
-  "name": "할 일 목록",
+  "name": "할 일",
   "short_name": "할 일",
-  "description": "간단한 개인 할 일 관리 앱",
+  "description": "날짜, 중요도, 분류를 지원하는 개인 할 일 관리 앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7fa",
-  "theme_color": "#4f6df5",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "icons": [
     {
       "src": "icon-180.png",
