@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f6df5">
+
+  <title>할 일 목록</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="할 일">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                   "Noto Sans KR", "Segoe UI", sans-serif;
+      background: #f5f7fa;
+      color: #222;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding:
+        calc(24px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(24px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .todo-app {
+      background: #fff;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+
+    h1 { font-size: 27px; margin-bottom: 6px; }
+    .subtitle { color: #737780; font-size: 14px; margin-bottom: 24px; }
+
+    .input-area {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    #todoInput {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 15px;
+      border: 1px solid #d9dce3;
+      border-radius: 12px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+
+    #todoInput:focus {
+      border-color: #4f6df5;
+      box-shadow: 0 0 0 3px rgba(79,109,245,.12);
+    }
+
+    #addButton {
+      border: 0;
+      background: #4f6df5;
+      color: #fff;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 32px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #666b75;
+    }
+
+    #todoList { list-style: none; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 3px;
+      border-bottom: 1px solid #eceef2;
+    }
+
+    .todo-item:last-child { border-bottom: 0; }
+
+    .todo-checkbox {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      accent-color: #4f6df5;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 16px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .completed .todo-text {
+      color: #a0a4ad;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      border: 0;
+      background: #fff0f1;
+      color: #cc3f4a;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #9da2ac;
+      padding: 38px 0 22px;
+      font-size: 15px;
+    }
+
+    .offline-note {
+      text-align: center;
+      color: #8b9099;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding:
+          calc(14px + env(safe-area-inset-top))
+          calc(12px + env(safe-area-inset-right))
+          calc(18px + env(safe-area-inset-bottom))
+          calc(12px + env(safe-area-inset-left));
+      }
+
+      .todo-app {
+        padding: 22px 17px;
+        border-radius: 18px;
+      }
+
+      h1 { font-size: 24px; }
+
+      #addButton { padding: 0 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="todo-app">
+      <h1>오늘의 할 일</h1>
+      <p class="subtitle">해야 할 일을 간단하게 관리해 보세요.</p>
+
+      <div class="input-area">
+        <input id="todoInput" type="text" maxlength="100"
+               placeholder="새로운 할 일을 입력하세요"
+               aria-label="새로운 할 일">
+        <button id="addButton" type="button">추가</button>
+      </div>
+
+      <div class="summary">
+        <span id="todoCount">할 일 0개</span>
+      </div>
+
+      <ul id="todoList"></ul>
+      <div id="emptyMessage" class="empty-message">아직 등록된 할 일이 없습니다.</div>
+      <p class="offline-note">이 기기에 자동 저장됩니다.</p>
+    </section>
+  </main>
+
+  <script>
+    const todoInput = document.getElementById("todoInput");
+    const addButton = document.getElementById("addButton");
+    const todoList = document.getElementById("todoList");
+    const todoCount = document.getElementById("todoCount");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    const STORAGE_KEY = "iphone-todo-pwa-v1";
+    let todos = [];
+
+    try {
+      todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      todos = [];
+    }
+
+    function saveTodos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+      todoList.innerHTML = "";
+
+      for (const todo of todos) {
+        const li = document.createElement("li");
+        li.className = "todo-item" + (todo.completed ? " completed" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", "완료 상태 변경");
+        checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+        const text = document.createElement("span");
+        text.className = "todo-text";
+        text.textContent = todo.text;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-button";
+        del.textContent = "삭제";
+        del.addEventListener("click", () => deleteTodo(todo.id));
+
+        li.append(checkbox, text, del);
+        todoList.appendChild(li);
+      }
+
+      const remaining = todos.filter(t => !t.completed).length;
+      todoCount.textContent = `할 일 ${remaining}개`;
+      emptyMessage.hidden = todos.length > 0;
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+      if (!text) {
+        todoInput.focus();
+        return;
+      }
+
+      todos.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+        text,
+        completed: false
+      });
+
+      saveTodos();
+      renderTodos();
+      todoInput.value = "";
+      todoInput.focus();
+    }
+
+    function toggleTodo(id) {
+      todos = todos.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+      saveTodos();
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      saveTodos();
+      renderTodos();
+    }
+
+    addButton.addEventListener("click", addTodo);
+    todoInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addTodo();
+    });
+
+    renderTodos();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
